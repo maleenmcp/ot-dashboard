@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CONTOURLINE OT UPDATE</title>
+<style>
+:root{
+  --bg:#0c0d14; --bg2:#12131d; --card:#171927; --card2:#1d2031; --line:#2a2e45;
+  --tx:#f0efec; --tx2:#b9bccf; --tx3:#7d819b;
+  --blue:#3987e5; --aqua:#1fc99a; --violet:#9085e9; --magenta:#e0609a; --orange:#f08a4b; --yellow:#f2b632;
+  --good:#2fd27a; --bad:#ff5d6c; --warn:#fab219;
+}
+*{box-sizing:border-box;margin:0}
+html{color-scheme:dark}
+body{background:radial-gradient(1200px 600px at 10% -10%,#1f1b45 0,transparent 60%),radial-gradient(900px 500px at 100% 0,#0f2f3d 0,transparent 55%),var(--bg);
+  color:var(--tx);font:13px/1.35 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;min-height:100vh;padding:12px 16px 10px;height:100vh;overflow:hidden}
+.wrap{max-width:1400px;margin:0 auto;height:100%;display:flex;flex-direction:column;gap:10px;min-height:0}
+@media(max-width:900px){body{height:auto;overflow:auto}.wrap{height:auto}}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin:0}
+h1{font-size:clamp(20px,2.6vw,28px);letter-spacing:.14em;font-weight:800;
+  background:linear-gradient(90deg,#6db0ff,#1fc99a 40%,#f2b632 70%,#e0609a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--tx3);font-size:12px;margin-top:2px;letter-spacing:.04em}
+.ctrls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+label.sel{display:flex;align-items:center;gap:8px;color:var(--tx2);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+select,.btn{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+select{min-width:210px;font-weight:600}
+select:focus-visible,.btn:focus-visible,.rowbtn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn:hover{border-color:#4a5180}
+.btn.primary{background:linear-gradient(135deg,#3987e5,#7a5de0);border-color:transparent;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{border-radius:12px;padding:5px 14px;position:relative;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.kpi::before{content:"";position:absolute;inset:0;opacity:.22;background:var(--g)}
+.kpi>*{position:relative}
+.kpi .l{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--tx2)}
+.kpi .v{font-size:21px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}
+.kpi .n{font-size:12px;color:var(--tx2);margin-top:2px}
+.bar{height:4px;border-radius:4px;background:#ffffff1a;margin-top:3px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--bc,#fff)}
+.k1{--g:linear-gradient(135deg,#3987e5,transparent 70%)}
+.k2{--g:linear-gradient(135deg,#7a5de0,transparent 70%)}
+.k3{--g:linear-gradient(135deg,var(--kc,#1fc99a),transparent 70%)}
+.k4{--g:linear-gradient(135deg,#f2b632,transparent 70%)}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--tx2);margin-bottom:4px;font-weight:600}
+.chart{display:flex;align-items:flex-end;gap:10px;height:92px;padding-top:2px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.col .b{width:100%;max-width:62px;border-radius:6px 6px 0 0;min-height:3px;background:var(--c);transition:filter .15s}
+.col:hover .b{filter:brightness(1.25)}
+.col .val{font-size:11px;color:var(--tx2);margin-bottom:4px;font-variant-numeric:tabular-nums}
+.col .d{font-size:11px;margin-top:2px;color:var(--tx);margin-top:6px;font-weight:600}
+.col .dt{font-size:10px;color:var(--tx3)}
+.hbars{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(6,auto);gap:3px 22px}
+.hb{display:grid;grid-template-columns:82px 1fr 58px;gap:8px;align-items:center;font-size:12px}
+.hb .nm{color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{height:12px;border-radius:6px;background:#ffffff14;position:relative;overflow:hidden}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.hb .pc{text-align:right;color:var(--tx2);font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--tx2);margin-top:3px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c);vertical-align:-1px}
+.tcard{flex:1;min-height:0;display:flex;flex-direction:column}
+.tablewrap{overflow:auto;flex:1;min-height:0}
+table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;min-width:980px}
+th,td{padding:2px 10px;text-align:right;white-space:nowrap}
+th{z-index:2;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--tx2);font-weight:600;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card)}
+th small{display:inline;margin-left:5px;color:var(--tx3);font-weight:400;letter-spacing:0;text-transform:none}
+th.grp{text-align:center;color:#fff;border-radius:8px 8px 0 0;background:linear-gradient(90deg,#3987e555,#7a5de055)}
+td:first-child,thead tr:first-child th:first-child{text-align:left}
+tbody tr.main td{border-bottom:1px solid #ffffff0d}
+tbody tr.main:hover td{background:#ffffff08}
+.dept{display:flex;align-items:center;gap:10px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--dc);box-shadow:0 0 10px var(--dc)}
+.rowbtn{display:inline-flex;align-items:center;gap:6px;background:#ffffff0f;border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:0 10px;font:inherit;font-size:12px;cursor:pointer}
+.rowbtn:hover{background:#ffffff1c}
+.rowbtn .ch{transition:transform .2s;display:inline-block}
+.rowbtn[aria-expanded=true] .ch{transform:rotate(180deg)}
+.rowbtn[disabled]{opacity:.35;cursor:default}
+td.day{color:var(--tx2)}
+td.day.has{color:var(--tx);font-weight:600;background:linear-gradient(0deg,rgba(57,135,229,var(--a)),rgba(57,135,229,var(--a)))}
+td.tot{font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:0 10px;font-size:12px;font-weight:700}
+.chip.ok{background:#2fd27a24;color:#5ff0a0}
+.chip.over{background:#ff5d6c26;color:#ff8d98}
+.chip.na{background:#ffffff12;color:var(--tx2)}
+#pop{position:fixed;z-index:20;width:min(460px,92vw);padding:12px 16px;border-radius:12px;background:#1b1e33;border:1px solid #4a5180;border-left:3px solid var(--violet);box-shadow:0 14px 40px #000a;font-size:13px;line-height:1.55}
+#pop b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--tx3);margin-bottom:6px}
+#pop ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:5px}
+#pop li::before{content:'●';color:var(--aqua);font-size:8px;margin-right:8px;vertical-align:2px}
+tr.reason td{padding:0;border-bottom:1px solid #ffffff0d;text-align:left;white-space:normal}
+tr.reason .in{margin:0 10px 12px;padding:12px 16px;border-radius:12px;background:linear-gradient(135deg,#7a5de01c,#1fc99a14);border-left:3px solid var(--violet);color:var(--tx);font-size:13px;line-height:1.6}
+tr.reason .in b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--tx3);margin-bottom:6px}
+tr.reason ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:5px}
+tr.reason li::before{content:"●";color:var(--aqua);font-size:8px;margin-right:8px;vertical-align:2px}
+tfoot td{position:sticky;bottom:0;background:#1e2133;font-weight:800;border-top:2px solid var(--line);background:#1e2133}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--tx3);font-size:11px;margin-top:6px}
+.drop{border:2px dashed #4a5180;border-radius:14px;padding:12px;margin-bottom:14px;color:var(--tx2);text-align:center;display:none}
+.drop.on{display:block;border-color:var(--aqua);color:var(--aqua)}
+#lock{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:50;backdrop-filter:blur(4px)}
+#lock.on{display:flex}
+#lock form{background:var(--card);border:1px solid #4a5180;border-radius:16px;padding:22px 24px;width:min(340px,90vw);box-shadow:0 20px 60px #000}
+#lock h3{font-size:16px;margin-bottom:4px}#lock p{color:var(--tx3);font-size:12px;margin-bottom:12px}
+#lock input{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;letter-spacing:.2em}
+#lock input:focus-visible{outline:2px solid var(--blue)}
+#lock .err{color:#ff8d98;font-size:12px;min-height:18px;margin-top:6px}
+#lock .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+#savebar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;display:flex;gap:12px;align-items:center;background:var(--card2);border:1px solid var(--aqua);border-radius:14px;padding:12px 16px;width:min(640px,94vw);box-shadow:0 14px 40px #000a;font-size:13px}
+#savebar>div{flex:1;min-width:0}#savebar code{background:#ffffff14;border-radius:5px;padding:0 5px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:10px 16px;border-radius:10px;display:none;z-index:9}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>CONTOURLINE OT UPDATE</h1>
+      <div class="sub" id="sub">Plan vs Actual · OT cost (USD)</div>
+    </div>
+    <div class="ctrls">
+      <label class="sel">Week
+        <select id="week" aria-label="Select week"></select>
+      </label>
+            <button class="btn primary" id="load">⬆ Load updated Excel</button>
+      <input type="file" id="file" accept=".xlsx,.xlsm,.xls" hidden>
+    </div>
+  </header>
+  <div class="drop" id="drop">Drop the updated Excel file anywhere to refresh the dashboard</div>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="grid">
+    <div class="card"><h2>Daily actual OT cost</h2><div class="chart" id="daily"></div></div>
+</section>
+
+  <section class="card tcard">
+    <div class="tablewrap">
+      <table id="tbl">
+        <thead>
+          <tr><th rowspan="2">Department</th><th rowspan="2">Plan</th><th class="grp" colspan="7">Daily actual</th><th rowspan="2">Remaining</th><th rowspan="2" style="text-align:center">Reasons</th></tr>
+          <tr id="dayhead"></tr>
+        </thead>
+        <tbody id="tb"></tbody>
+        <tfoot id="tf"></tfoot>
+      </table>
+    </div>
+    <div class="foot"><span id="src"></span><span>Remaining = Plan − Total actual · negative = over plan</span></div>
+  </section>
+</div>
+<div id="lock"><form id="lockf" autocomplete="off"><h3>🔒 Upload locked</h3><p>Enter the password to upload an updated Excel file.</p>
+<input type="password" id="pw" placeholder="Password" aria-label="Password" autocomplete="off"><div class="err" id="pwerr" role="alert"></div>
+<div class="row"><button type="button" class="btn" id="pwcancel">Cancel</button><button type="submit" class="btn primary">Unlock</button></div></form></div>
+<div id="pop" hidden></div>
+<div id="savebar" hidden role="status"><div><b>Dashboard updated on this screen.</b><br>To share it, download the data file and replace <code>ot_data.js</code> in your shared folder (or GitHub).</div>
+<button class="btn primary" id="savebtn" type="button">⬇ Download ot_data.js</button><button class="btn" id="saveclose" type="button" aria-label="Close">✕</button></div>
+<div class="toast" id="toast"></div>
+
+<script src="ot_data.js"></script>
+<script>
+const EMBEDDED = {"33":[{"dept":"FG","plan":92.31,"days":[11.18,11.57,44.67,12.05,15.94,19.18],"reason":""},{"dept":"HR","plan":50.61,"days":[2.92,2.23,3.43,3.39,0,2],"reason":""},{"dept":"IE","plan":124.15,"days":[7.11,9.09,8.96,19.93,9.79,0],"reason":""},{"dept":"ENG","plan":128.42,"days":[28.64,62.08,82.63,116.18,68.64,0],"reason":""},{"dept":"Operation","plan":0,"days":[1.44,0,8.55,8.46,7.42,0],"reason":""},{"dept":"Production","plan":423.07,"days":[46.2,130.22,630.64,761.82,608.22,59.83],"reason":""},{"dept":"Quality","plan":182.08,"days":[16.37,41.05,168.7,189.29,171.02,0],"reason":""},{"dept":"RM","plan":0,"days":[0,0,13.07,12.66,11.16,0],"reason":""},{"dept":"Tech","plan":202.85,"days":[9.45,33.74,34.72,61.47,52.53,7.62],"reason":""},{"dept":"Cutting","plan":102.99,"days":[5.61,8.87,52.19,45.02,54.06,11.1],"reason":""},{"dept":"Planned OT","plan":2800,"days":[0,0,0,0,0,0],"reason":""}],"34":[{"dept":"FG","plan":125.54,"days":[17.23,13.77,16,12.71,14.05,40.74],"reason":""},{"dept":"HR","plan":15.37,"days":[0,0,4.05,10.33,2.3,2.35],"reason":""},{"dept":"IE","plan":248.31,"days":[15.17,3.01,19.52,18.61,11.19,4.47],"reason":""},{"dept":"ENG","plan":305.54,"days":[23.23,30.94,132.86,141.81,78.03,0],"reason":""},{"dept":"Operation","plan":47.25,"days":[0,0,33.8,37.19,25.32,0],"reason":""},{"dept":"Production","plan":2396.15,"days":[100.94,75.43,1170.75,1218.42,569.7,15.81],"reason":""},{"dept":"QA","plan":401.19,"days":[17.04,18.34,205.57,209.74,92.89,19.26],"reason":""},{"dept":"RM","plan":164.53,"days":[0,0,52.78,52.88,17.22,0],"reason":""},{"dept":"Tech","plan":229.43,"days":[40.07,3.34,38.45,40.95,18.54,0],"reason":""},{"dept":"Cutting","plan":536.33,"days":[5.42,16.6,141.19,143.02,63.29,7.47],"reason":""}],"35":[{"dept":"FG","plan":60.23,"days":[41.46,3.74,13.36,0,1.42,24.46],"reason":"8/24 Lulu HOD manage if any last moment faliure ."},{"dept":"HR","plan":256.15,"days":[3.38,1.59,3.39,0,0,4.87],"reason":"Divisional TL exam (HC18), ERB (HC52), Future Femm training (30HC)"},{"dept":"IE","plan":99.32,"days":[0,5.65,6.77,0,4.06,9.66],"reason":"Completed focus training / Complete work combination"},{"dept":"ENG","plan":520.25,"days":[14.96,2.15,36.97,0,2.09,0],"reason":"Daily half an hour OT for electrician prior to start shift. Presetting, AC and CNC service. Rent Borrowed Machine return"},{"dept":"Operation","plan":0,"days":[0,0,3.28,0,0,0],"reason":""},{"dept":"Production","plan":0,"days":[17.1,80.38,209,0,13.1,61.49],"reason":""},{"dept":"QA","plan":78.23,"days":[46.7,8.9,25.79,0,0,32.49],"reason":"Leave balance / Final Inspection,3rd party inspection/ NPI"},{"dept":"RM","plan":0,"days":[0,0,9.16,0,4.44,0],"reason":""},{"dept":"Tech","plan":182.98,"days":[24.35,34.41,15.89,0,0,7.66],"reason":"TM Training ( 3470/ 3759/1421),MC Setting ( 3470/ 1419L/ 3759/1421),Size set Stitching (1421/ 3426/4080/1419L/3759)"},{"dept":"Cutting","plan":0,"days":[7.45,8.44,29.91,0,0,16.94],"reason":""}],"36":[{"dept":"FG","plan":325.38,"days":[64.6,0,0,0,0,0],"reason":"Monday 8/31 Lulu shipment management due to cut over period/6-6 Work - 4 Modules"},{"dept":"HR","plan":0,"days":[1.81,2.85,7.91,3.97,0,0],"reason":""},{"dept":"IE","plan":165.74,"days":[2.49,10.84,7.64,27.48,15.68,0],"reason":"Completed focus training /Completed the ISE calibration workings/Module OT work"},{"dept":"ENG","plan":358.94,"days":[24.34,40.62,128.72,147.46,85.31,0],"reason":"Daily half an hour OT for electrician prior to start shift. Presetting, AC and CNC service./Rent Borrowed Machine return /6-6 Work"},{"dept":"Operation","plan":0,"days":[3.87,0,4.19,4.17,0,0],"reason":""},{"dept":"Production","plan":2850,"days":[40.27,13.61,706.42,714.67,332.67,0],"reason":"6-6 Work - 4 Modules"},{"dept":"QA","plan":242.24,"days":[24.42,0,78.14,64.45,27.8,0],"reason":"Leave balance / Final Inspection.3rd party inspection/ NPI.12 hours working"},{"dept":"RM","plan":35.31,"days":[0,0,8.29,8.29,3.24,0],"reason":"Bra Module overtime cover up"},{"dept":"Tech","plan":269.1,"days":[3.56,19.39,103.38,77.12,36.85,0],"reason":"TM Training ( Molding styles - 3426/1421 / 1148 )/MC Setting ( Molding styles - 3426/1421 / 1148 )/Size set Stitching ( Molding styles- 3426/1421 / 1148 )"},{"dept":"Cutting","plan":90,"days":[7.01,0,0,0,0,0],"reason":"SAP Cut Over System Work/Auto Cutter Zero Buffer Cutting Review with Ranga Randunu, SAP Cutover system work (Re enter manual dockets)/Bra modules overtime cover up"}],"37":[{"dept":"FG","plan":16.25,"days":[0,0,0,0,7.83,0],"reason":"6 to 6 working"},{"dept":"HR","plan":130.29,"days":[1.9,1.2,6.98,7.67,0,0],"reason":"TL divisional exam/GL forum."},{"dept":"IE","plan":165.74,"days":[0,0,14.19,21.22,5.81,0],"reason":"Completed focus training /Completed the ISE calibration workings/Module OT work"},{"dept":"ENG","plan":687.32,"days":[34.59,39.36,165.39,161.99,60.4,0],"reason":"Daily half an hour OT for electrician prior to start shift. Presetting, AC and CNC service./Rent Borrowed Machine return /6-6 Work"},{"dept":"Operation","plan":23.91,"days":[0,0,0,0,0,0],"reason":""},{"dept":"Production","plan":3115.38,"days":[53.44,1.79,792.6,859.37,399.46,0],"reason":"3 Out Puts (6 Modules) working 24 Hrs."},{"dept":"QA","plan":274.36,"days":[8.21,3.49,91.62,92.24,53.54,0],"reason":"Leave balance / Final Inspection.3rd party inspection/ NPI.12 hours working"},{"dept":"RM","plan":23.91,"days":[0,0,8.12,8.22,3.76,0],"reason":"CL04, CL06, CL28 Production overtime covering"},{"dept":"Tech","plan":194.61,"days":[0,28.67,77.91,69.42,29.96,0],"reason":"TM Training & MC Setting ( A5C1K / 3527 / 3759 / 3760 / 3232 ).Size set Stitching ( A5C1K / 3527 )"},{"dept":"Cutting","plan":61.48,"days":[0,0,0,0,0,0],"reason":"CL04, CL06, CL28 Production overtime covering, CL04 - style WBRA01556 re-laying, CL06 - style WBRA01421 re-laying"},{"dept":"Embellishment","plan":0,"days":[0,0,7.45,7.68,3.22,0],"reason":""},{"dept":"Flex Cadre","plan":0,"days":[0,0,42.18,39.89,15.69,0],"reason":""}],"38":[{"dept":"FG","plan":170.77,"days":[42.92,0,0,3.62,19.8,0],"reason":"LSKD Shipment Covering"},{"dept":"HR","plan":45,"days":[1.79,2.08,0,8.18,7.32,0],"reason":"For prepare Tea for team members."},{"dept":"IE","plan":241.48,"days":[3.27,16.03,10.33,22.29,17.49,0],"reason":"QCO training monitoring.Work load balancing / Staff below genaral shift work hours balancing."},{"dept":"ENG","plan":398.54,"days":[48.55,88.04,56.23,134.02,165.19,0],"reason":"Daily half an hour OT for electrician prior to start shift. Presetting, AC and CNC service.Rent Borrowed Machine return .6- 6 working"},{"dept":"SAP","plan":23.91,"days":[0,0,0,4.29,4.28,0],"reason":"CL04, CL28 Production overtime covering"},{"dept":"Production","plan":5500,"days":[3.74,47.47,42.32,1285.47,1229.58,0],"reason":"Matrix knit panel delay - 2600$ / 4 Modules Working 24 Hours - 2900$"},{"dept":"QA","plan":260.31,"days":[14.78,8.25,7.29,146.39,148.17,0],"reason":"Leave balance / Final Inspection. 3rd party inspection/ NPI. 6- 6 working"},{"dept":"RM","plan":23.91,"days":[0,0,0,11.43,16.09,0],"reason":"CL04, CL28 Production overtime covering"},{"dept":"Tech","plan":194.61,"days":[81.9,41.67,26.95,38.03,34.38,0],"reason":"TM Training & MC Setting ( A5C1K / 1427S / 2147 / 3426 / 3760 ).Size set Stitching ( WBRA03740 / B8C3X )"},{"dept":"Cutting","plan":61.48,"days":[0,0,38.2,65.33,39.63,0],"reason":"CL04, CL28 Production overtime covering, CL04 - style WBRA01556 re-laying"},{"dept":"Embellishment","plan":0,"days":[0,0,0,0,0,0],"reason":""},{"dept":"Flex Cadre","plan":0,"days":[0,0,0,0,0,0],"reason":""}],"39":[{"dept":"FG","plan":143.45,"days":[12.84,19.12,17.46,15.22,0,0],"reason":"6 to 6 working and LSKD shipment cut off management 23 & 25th"},{"dept":"HR","plan":25.62,"days":[0,3.91,3.77,0,0,0],"reason":"For prepare Tea for Team members and 6,6 working members"},{"dept":"IE","plan":241.48,"days":[10.03,26.61,9.36,7.28,4.29,50.69],"reason":"QCO training monitoring. Work load balancing / Staff below genaral shift work hours balancing"},{"dept":"ENG","plan":518.65,"days":[3.58,136.84,135.15,73.08,61.25,452.07],"reason":"Daily half an hour OT for electrician prior to start shift. Presetting, AC and CNC service. Rent Borrowed Machine return . 6-6 Work (Mechanics, Needle operator, Electrician, Auotonomation)"},{"dept":"SAP","plan":41.91,"days":[0,19.53,20.35,12.31,0,0],"reason":"4 Modules Working 24 Hours . BPU Audit (22/9/2026)"},{"dept":"Production","plan":2900,"days":[46.75,772.66,769.93,403.28,16.1,6.33],"reason":"4 Modules Working 24 Hours"},{"dept":"QA","plan":400,"days":[4.51,120.48,117.53,70.79,13.37,0],"reason":"Leave balance / Final Inspection. 3rd party inspection/ NPI. 12 hours working"},{"dept":"RM","plan":23.91,"days":[0,15.37,15.26,3.68,0,9.32],"reason":"4 Modules Working 24 Hours"},{"dept":"Tech","plan":208.11,"days":[13.96,45.07,40.79,5.45,11.87,71.03],"reason":"TM Training & MC Setting ( 3383 / 2147 / B6C4G / 3469 / 3740 / 4156 ). Size set Stitching ( WBRA03740 / B8C3X / WBRA03469 / B6C4G)"},{"dept":"Cutting","plan":122.63,"days":[0,48.95,42.81,18.78,0,2.93],"reason":"covering for four modues overtime (molding styles), Slieuta cut loading requirment of 36000pcs in 21st & 22nd."},{"dept":"Embellishment","plan":35.86,"days":[0,0,0,0,0,0],"reason":"4 Modules Working 24 Hours"},{"dept":"Flex Cadre","plan":0,"days":[0,4.55,23.09,7.51,0,0],"reason":""}],"40":[{"dept":"FG","plan":169.94,"days":[14.2,25.61,46.4,3.45,9.76,0],"reason":"Month end Shipment h/over and PGI completed in Sales."},{"dept":"HR","plan":25.62,"days":[3.17,1.92,0,0,2.14,2.05],"reason":"For Tea Preparation"},{"dept":"IE","plan":276.23,"days":[28.62,32.54,44.06,17.98,7.28,0],"reason":"QCO training monitoring / Work place assessment pre working. IE work load balancing / Staff below genaral shift work hours balancing"},{"dept":"ENG","plan":759.23,"days":[133.98,167.01,105.57,55.3,146.44,0],"reason":"Daily half an hour OT for electrician prior to start shift. Presetting, AC and CNC service. Rent Borrowed Machine return / Methliya Machine Replace. 6-6 Work (Mechanics, Needle operator, Electrician, Auotonomation)"},{"dept":"SAP","plan":30.58,"days":[15.09,14.98,9.63,0,0,0],"reason":"4 Modules Working 24 Hours . Generating monthly incentives"},{"dept":"Production","plan":2900,"days":[906.28,951.51,488.03,111.23,45.48,7.71],"reason":"4 Modules Working 24 Hours"},{"dept":"QA","plan":399.46,"days":[106.04,131.61,53.62,0,32.99,11.46],"reason":"Leave balance / Final Inspection. 3rd party inspection/ NPI. 12 hours working"},{"dept":"RM","plan":83.68,"days":[8.23,11.02,8.7,7.27,0,0],"reason":"RM Trims - 2 | 12 Hour Working, RM Fabric - 5 | 12 Hour Working, Cycle Count After Cutover"},{"dept":"Tech","plan":248.61,"days":[45.95,65.7,49.07,23.49,19.49,7.45],"reason":"TM Training & MC Setting ( 1837/ 3527/ B7B3V / 3740 ). Size set Stitching ( 2031F917 / 2031F918 / WBRA03148 / B6C4G / B7B3R / B7C7P / LW3FC8S)"},{"dept":"Cutting","plan":122.63,"days":[33.74,29.36,20.21,6.83,3.3,0],"reason":"Covering for four modules OT ( Molding bra styles need to re-lay and recut)"},{"dept":"Embellishment","plan":35.86,"days":[0,0,0,0,0,0],"reason":"12 Hour Working"},{"dept":"Flex Cadre","plan":0,"days":[0,0,0,0,0,0],"reason":""}],"41":[{"dept":"FG","plan":122.95,"days":[2.05,12.67,0,0,5.01,0],"reason":"11.30pm SAP out put Scan and 10/5 lulu shipment management."},{"dept":"HR","plan":0,"days":[0,2.27,2.22,2.7,3.92,0],"reason":""},{"dept":"IE","plan":276.23,"days":[17.81,6.22,8.49,6.63,15.86,0],"reason":"QCO training monitoring / Work place assessment pre working. IE work load balancing / Staff below genaral shift work hours balancing"},{"dept":"ENG","plan":545.19,"days":[63.07,83.44,234.9,175.3,77.44,0],"reason":"Daily half an hour OT for electrician prior to start shift. Presetting, AC and CNC service. Rent Borrowed Machine return / Methliya Machine Replace."},{"dept":"SAP","plan":0,"days":[0,0,0,0,0,0],"reason":""},{"dept":"Production","plan":312.92,"days":[22.57,72.13,183.06,95.51,63.53,38.04],"reason":"Output Scanning/ New Style Presettings"},{"dept":"QA","plan":121.15,"days":[1.19,9.87,31.98,24.62,17.06,0],"reason":"Leave balance / Final Inspection. 3rd party inspection/ NPI"},{"dept":"RM","plan":29.88,"days":[0,0,0,0,0,0],"reason":"RM Fabric | Cycle Count After Cutover"},{"dept":"Tech","plan":206.24,"days":[5.26,44.08,81.97,90.43,40.97,7.8],"reason":"TM Training & MC Setting (2031F917 / B8C3X /  2031F918 / WBRA03148 / B6C4G / B7B3R / B7C7P). Size set Stitching ( 2031F918 / 2032D786 / WBRA03148 / B7B3R / LW3FC8S)"},{"dept":"Cutting","plan":0,"days":[0,0,0,0,0,0],"reason":""},{"dept":"Embellishment","plan":0,"days":[0,0,0,0,0,0],"reason":""},{"dept":"Flex Cadre","plan":0,"days":[0,0,0,0,0,0],"reason":""}],"42":[{"dept":"FG","plan":47.82,"days":[0,0,37.74,0,0,0],"reason":"Gymshark 10/14 QIMA & Shipment plan"},{"dept":"HR","plan":12.81,"days":[2.1,3.72,0,2.04,2.33,2.24],"reason":"For Tea Praparation"},{"dept":"IE","plan":292.98,"days":[4.64,24.8,28.83,36.99,37.46,0],"reason":"QCO training monitoring / Work place assessment pre working. IE work load balancing / Staff below genaral shift work hours balancing  / Attachment labeling"},{"dept":"ENG","plan":592.5,"days":[41.6,243.92,253.92,128.47,13.01,0],"reason":"Methliya Machine Replace /Sunday work balance / Machine Hight Change. Machine Pre Setting For Next week"},{"dept":"SAP","plan":0,"days":[0,8.38,8.61,3.45,0,0],"reason":""},{"dept":"Production","plan":356.54,"days":[114.19,60.7,98.32,38.89,42.83,36.43],"reason":"Presetting/TM training and Focus Training. Do ability Stitching and TM trainings"},{"dept":"QA","plan":121.15,"days":[10.87,39.07,29.81,13.55,2.05,3.1],"reason":"Leave balance / Final Inspection. 3rd party inspection/ NPI"},{"dept":"RM","plan":47.82,"days":[0,3.54,4.74,0,0,0],"reason":"Fabric Issuing ASICS & GYMSHARK Re-laying Requirment"},{"dept":"Tech","plan":229.29,"days":[51.97,46.27,26.86,55.11,31.15,0],"reason":"TM Training & MC Setting ( 2031F918 / WBRA03148 / A3B9Q / B7B3R / B6C7C / 2032D786). Size set Stitching (2011D350 / 2012D907 / WBRA04017 / B7B3R / LW3FC8S / 2011D341 / WBRA01427E) / pp sample stitching (LW5KKNS / LW5HVFA / LW5ITLS / LW5ITKS / LW5JRIA)"},{"dept":"Cutting","plan":295.21,"days":[0,85.28,84.63,74.85,29.81,0],"reason":"ASICS & GYMSHARK Re-laying Requirment"},{"dept":"Embellishment","plan":71.72,"days":[0,0,0,0,0,0],"reason":"Loading Unloading & Counting for ASICS & GYMSHARK Re-laying Requirment"},{"dept":"Flex Cadre","plan":0,"days":[0,29.1,28.48,26.47,3.28,0],"reason":""}],"43":[{"dept":"FG","plan":93.97,"days":[44.45,18.27,61.4,25.34,2.93,14.53],"reason":"10/19 Lulu Shipment and 10/21 QIMA inspection + GYM Shark Shipment"},{"dept":"HR","plan":111.23,"days":[0,3.82,3.84,0,0,0],"reason":"Engineering - ERB concern discussion with GM. ER & Admin Team"},{"dept":"IE","plan":292.98,"days":[15.49,44.61,39.97,22.99,24.92,0],"reason":"QCO training monitoring / Work place assessment pre working / Focus training. IE work load balancing / Staff below genaral shift work hours balancing  / Attachment labeling"},{"dept":"ENG","plan":662.71,"days":[121.21,283.16,195.41,119.64,8.49,0],"reason":"Methliya Machine Replace /Sunday work balance / Machine Hight Change. Machine Pre Setting For Next week"},{"dept":"SAP","plan":0,"days":[0,0,1.11,1.07,1.1,0],"reason":""},{"dept":"Production","plan":407.91,"days":[30.24,969.67,1053.84,568.17,49.29,32.46],"reason":"Presetting/TM training and Focus Training. Do ability Stitching and TM trainings"},{"dept":"QA","plan":121.15,"days":[22.58,113.22,124.07,106.19,12.59,8.88],"reason":"Leave balance / Final Inspection. 3rd party inspection/ NPI. 3rd party inspection/ NPI"},{"dept":"RM","plan":0,"days":[0,0,0,0,0,0],"reason":""},{"dept":"Tech","plan":269.72,"days":[42.67,52.43,82.44,43.57,24.79,0],"reason":"MC Settings & TM Training - 2012D907 / 2011D350/2022D341. Pilot & Cut Kit - SB0004 / 100565 / 100337"},{"dept":"Cutting","plan":295.21,"days":[0,68.98,96.65,57.36,41.16,0],"reason":"ASICS & GYMSHARK Manual Laying & Re-laying Requirment"},{"dept":"Embellishment","plan":71.72,"days":[0,0,0,0,0,0],"reason":"ASICS & GYMSHARK Manual Laying & Re-laying Requirment"},{"dept":"Flex Cadre","plan":0,"days":[3.86,27.18,29.14,0,7.2,0],"reason":""},{"dept":"Planned OT (6 - 6 shift)","plan":2400,"days":[0,0,0,0,0,0],"reason":""}],"44":[{"dept":"FG","plan":561.32,"days":[38.02,131.93,135.23,127.16,58.66,0],"reason":"3 days 6 to 6 work plan . QIMA plan and Gym Shark orders Management /Month end Shipment. 12 hours working"},{"dept":"HR","plan":32.12,"days":[2.3,3.99,3.7,3.85,2.34,0],"reason":"Skill matrix champions meeting"},{"dept":"IE","plan":254.72,"days":[26.61,32.86,28.47,42.77,9.77,0],"reason":"QCO training monitoring  / Focus training. IE work load balancing / Staff below genaral shift work hours balancing. Module  12 hours working"},{"dept":"ENG","plan":688.62,"days":[18.39,218.62,210.18,207.61,100.82,0],"reason":"Sundaywork/ AHU Service/ PP & Method Study Machine Setting/Machine Pre Setting / Methliya Machine Service . 12 hours working"},{"dept":"SAP","plan":72,"days":[7.75,8.07,13.33,5.02,1.12,0],"reason":"SAP & BPU Audit"},{"dept":"Production","plan":2037.74,"days":[52.26,1644.94,1698.44,1618.47,714.77,0],"reason":"Presetting/TM training and Focus Training. Do ability Stitching and TM trainings . 12 hours working"},{"dept":"QA","plan":405.46,"days":[20.91,193.89,228.39,201.23,74.1,0],"reason":"Leave balance / Final Inspection. 3rd party inspection/ NPI. 12 hours working"},{"dept":"RM","plan":23.91,"days":[3,53.2,34.36,11.93,0,0],"reason":"12 hours working | UPC Sticker Pasting"},{"dept":"Tech","plan":372.46,"days":[34.64,99.22,86.23,66.22,38.59,0],"reason":"MC Setting & TM Training (2707 / 100337 / SB0004 /  100565 / WPNT-186). Size Set Stitching ( ITMS / HQ7A / KKNS / 100337 / W-PNT-186 / 100338 / W-PNT-187 / 100565  REGULAR / 100565   SHORT / LM3HNOS / W-BLO-43 ). 12 hours working"},{"dept":"Cutting","plan":82.4,"days":[0,40.48,49.25,32.8,59.05,0],"reason":"Gymshark Relayin. 12 hours working"},{"dept":"Embellishment","plan":35.86,"days":[0,3.7,7.65,3.19,0,0],"reason":"Gymshark Relayin"},{"dept":"Flex Cadre","plan":0,"days":[5.53,94.01,98.81,92.78,0,0],"reason":""},{"dept":"Planned OT","plan":2233.39,"days":[0,0,0,0,0,0],"reason":""}],"45":[{"dept":"FG","plan":551.49,"days":[18.35,0,0,0,0,0],"reason":"Gym Shark QIMA & Shipment management. 5 day Line out Scan"},{"dept":"HR","plan":15.4,"days":[0,0,0,0,0,0],"reason":"For Tea Preparation"},{"dept":"IE","plan":138.69,"days":[9.04,6.37,0,12.81,10.18,0],"reason":"QCO training monitoring  / Focus training. IE work load balancing / Staff below genaral shift work hours balancing"},{"dept":"ENG","plan":268.13,"days":[15.87,48.89,92.76,56.39,24.4,0],"reason":"Electrician AHU Service . Machine Pre setting ( 100337/SB0004/TNT186/1419)"},{"dept":"SAP","plan":0,"days":[1.06,0,1.05,0,1.14,0],"reason":""},{"dept":"Production","plan":289.66,"days":[15.4,11.2,6.02,5.02,31.31,0],"reason":"Presetting/TM training and Focus Training. Do ability Stitching and TM trainings"},{"dept":"QA","plan":141.99,"days":[12.89,17.77,9.28,10.56,9.85,7.59],"reason":"Leave balance / Final Inspection. 3rd party inspection/ NPI"},{"dept":"RM","plan":0,"days":[0,0,0,0,0,0],"reason":""},{"dept":"Tech","plan":366.78,"days":[16.67,3.93,48.76,36.03,22.08,7.8],"reason":"MC Setting & TM Training (4010 / 100337 / SB0004 /  100565 / WPNT-186). Size Set Stitching ( 4010 / 4009 / 4008 / 100337 / W-PNT-186 / 100338 / W-PNT-187 / 100565 SHORT / LM3HNOS / W-BLO-43 )"},{"dept":"Cutting","plan":0,"days":[3.32,3.33,3.33,3.35,3.35,0],"reason":""},{"dept":"Embellishment","plan":0,"days":[0,0,0,0,0,0],"reason":""},{"dept":"Flex Cadre","plan":0,"days":[3.95,0,0,0,0,0],"reason":""}],"46":[{"dept":"FG","plan":50.84,"days":[0,4.22,0,0,0,0],"reason":""},{"dept":"HR","plan":0,"days":[3.79,2.37,2.23,2.23,0,0],"reason":""},{"dept":"IE","plan":203.77,"days":[30.49,35.18,30.43,30.7,12.78,0],"reason":"QCO training monitoring  / Focus training. IE work load balancing / Staff below genaral shift work hours balancing / PMTS training"},{"dept":"ENG","plan":477.69,"days":[41.54,140.86,41.18,40.47,34.81,0],"reason":"Flat Lock Binding Training / Machine Setting - Pre Setting / Sunday Work - Machine Barcode Verification. PP & Method Study Machine Setting / Rent Machine Replace"},{"dept":"SAP","plan":0,"days":[1.23,1.09,1.16,1.21,1.07,0],"reason":""},{"dept":"Production","plan":289.66,"days":[37.04,74.22,27.64,32.53,16.33,0],"reason":"Presetting/TM training and Focus Training. Do ability Stitching and TM trainings"},{"dept":"QA","plan":126.59,"days":[48.61,59.07,9.71,20.35,0,6.4],"reason":"Leave balance / Final Inspection. 3rd party inspection/ NPI"},{"dept":"RM","plan":0,"days":[0,0,0,0,0,0],"reason":""},{"dept":"Tech","plan":396.07,"days":[34.16,45.76,39.23,26.94,23.93,7.72],"reason":"MC Setting & TM Training (4010 / 100337 / SB0004 /  100565 / 4009). Size Set Stitching ( 4010 / 4009 / 400/ 100338 / W-PNT-187 / 100565 SHORT / LM3HNOS / W-BLO-43 )"},{"dept":"Cutting","plan":19.52,"days":[3.38,5.37,3.35,3.37,3.41,0],"reason":"General Shift working"},{"dept":"Embellishment","plan":0,"days":[0,0,0,0,0,0],"reason":""},{"dept":"Flex Cadre","plan":0,"days":[0,0,0,0,0,0],"reason":""}],"47":[{"dept":"FG","plan":68.82,"days":[0,0,0,0,0,0],"reason":"Lulu shipmnet management 11/16"},{"dept":"HR","plan":137.42,"days":[3.42,3.85,0,0,0,0],"reason":"PWD monthly meeting. ER Members/SS member/admin member"},{"dept":"IE","plan":195.72,"days":[0,7.77,0,0,0,0],"reason":"QCO training monitoring  / Focus training. IE work load balancing / Staff below genaral shift work hours balancing"},{"dept":"ENG","plan":358.27,"days":[26.69,50.98,0,0,0,0],"reason":"Style 484, PNT187, PNT24, B8C2V, PNT03828Y, WPGH01604, SB0004, WM3GJ4S, Pre setting\nSunday Maintenance work, "},{"dept":"SAP","plan":0,"days":[1.07,0,0,0,0,0],"reason":""},{"dept":"Production","plan":536.12,"days":[68.9,91.08,0,0,0,0],"reason":"Presetting/TM training and Focus Training. Do ability Stitching and TM trainings. Sub assemble work due to pp delay"},{"dept":"QA","plan":126.59,"days":[14.17,11.38,0,0,0,0],"reason":"Leave balance / Final Inspection. 3rd party inspection/ NPI"},{"dept":"RM","plan":0,"days":[0,0,0,0,0,0],"reason":""},{"dept":"Tech","plan":264.29,"days":[1.79,23.96,0,0,0,0],"reason":"MC Setting & TM Training (100338 / WBRA04101  / WTGH04010 /  4008 / 4009 / A3B9Q / B8C2V ). Size Set Stitching ( WBRA04484 / WBRA04101 / B8C2V / WPNT03828Y )"},{"dept":"Cutting","plan":19.52,"days":[0,3.33,0,0,0,0],"reason":"General Shift working"},{"dept":"Embellishment","plan":0,"days":[0,0,0,0,0,0],"reason":""},{"dept":"Flex Cadre","plan":0,"days":[0,0,0,0,0,0],"reason":""}]};
+const EMBED_NAME = "OT Prediction - Dashboard (1).xlsx";
+const EMBED_TS = "2026-11-18T06:46:32.343Z"; // when the data built into this HTML was published
+const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat"];
+const DAYCOL=["#3987e5","#1fc99a","#9085e9","#e0609a","#f08a4b","#f2b632"];
+const PAL=["#3987e5","#f08a4b","#1fc99a","#f2b632","#e0609a","#2fd27a","#9085e9","#ff6b6b","#4cc9f0","#c77dff","#ffd166","#06d6a0","#ef476f"];
+let DATA=EMBEDDED, SRC="", TS=EMBED_TS, cur=null;
+/* Data comes from ot_data.js (next to this file). The newest of ot_data.js and the data built into this HTML wins. */
+function srcText(name,ts){return name+" · data as of "+new Date(ts).toLocaleString();}
+SRC=srcText(EMBED_NAME,EMBED_TS);
+function applyFile(){
+  const o=window.OT_DATA;
+  if(o&&o.data&&o.ts&&Object.keys(o.data).length&&new Date(o.ts)>new Date(TS)){DATA=o.data;TS=o.ts;SRC=srcText(o.name,o.ts);return true;}
+  return false;
+}
+applyFile();
+
+const $=id=>document.getElementById(id);
+const money=v=>(v<0?"-":"")+"$"+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const money0=v=>(v<0?"-":"")+"$"+Math.abs(Math.round(v)).toLocaleString("en-US");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sum=a=>a.reduce((x,y)=>x+y,0);
+
+function isoMonday(week,year){ // Monday of ISO week
+  const j4=new Date(Date.UTC(year,0,4)),dow=(j4.getUTCDay()+6)%7;
+  const d=new Date(j4);d.setUTCDate(j4.getUTCDate()-dow+(week-1)*7);return d;
+}
+function dayDate(week,i){const d=isoMonday(week,new Date().getFullYear());d.setUTCDate(d.getUTCDate()+i);
+  return d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",timeZone:"UTC"});}
+
+function weeksList(){return Object.keys(DATA).map(Number).sort((a,b)=>a-b);}
+function lastDayWithData(rows){let m=-1;rows.forEach(r=>r.days.forEach((v,i)=>{if(v>0)m=Math.max(m,i)}));return m;}
+
+function buildSelect(sel){
+  const ws=weeksList();const cw=sel??ws[ws.length-1];
+  $("week").innerHTML=ws.slice().reverse().map(w=>`<option value="${w}">Week ${w}${w===ws[ws.length-1]?" (latest)":""}</option>`).join("");
+  $("week").value=cw;render(cw);
+}
+
+function render(w){
+  cur=w;const rows=DATA[w]||[];
+  const tot=r=>sum(r.days);
+  const plan=sum(rows.map(r=>r.plan)),act=sum(rows.map(tot)),rem=plan-act;
+  const pct=plan?act/plan*100:0,last=lastDayWithData(rows);
+  const dayTot=DAYS.map((_,i)=>sum(rows.map(r=>r.days[i])));
+  const daysDone=dayTot.filter(v=>v>0).length;
+  $("sub").textContent=`Week ${w} · ${dayDate(w,0)} – ${dayDate(w,5)} · Plan vs Actual · OT cost (USD)`;
+  $("src").textContent=SRC?("Source: "+SRC):"";
+
+  const st=pct>100?"var(--bad)":pct>85?"var(--warn)":"var(--aqua)";
+  $("kpis").innerHTML=`
+   <div class="kpi k1"><div class="l">Weekly plan</div><div class="v">${money0(plan)}</div><div class="n">${rows.filter(r=>r.plan>0).length} planned departments</div></div>
+   <div class="kpi k2"><div class="l">Actual to date</div><div class="v">${money0(act)}</div><div class="n">${last>=0?"Through "+DAYS[last]+" "+dayDate(w,last):"No actuals yet"} · ${daysDone} day${daysDone===1?"":"s"}</div></div>
+   <div class="kpi k3" style="--kc:${st}"><div class="l">Remaining</div><div class="v" style="color:${rem<0?"#ff8d98":"#5ff0a0"}">${money0(rem)}</div><div class="n">${rem<0?"▲ Over plan":"▼ Within plan"}</div></div>
+   <div class="kpi k4"><div class="l">Plan used</div><div class="v">${pct.toFixed(1)}%</div><div class="bar"><i style="width:${Math.min(pct,100)}%;--bc:${st}"></i></div></div>`;
+
+  const mx=Math.max(...dayTot,1);
+  $("daily").innerHTML=DAYS.map((d,i)=>`<div class="col" title="${d} ${dayDate(w,i)}: ${money(dayTot[i])}">
+    <div class="val">${dayTot[i]?money0(dayTot[i]):"–"}</div><div class="b" style="height:${dayTot[i]/mx*100*0.78}%;--c:${DAYCOL[i]}"></div>
+    <div class="d">${d}</div><div class="dt">${dayDate(w,i)}</div></div>`).join("");
+
+  $("dayhead").innerHTML=DAYS.map((d,i)=>`<th>${d}<small>${dayDate(w,i)}</small></th>`).join("")+`<th>Total</th>`;
+  const dmx=Math.max(...rows.flatMap(r=>r.days),1);
+  $("tb").innerHTML=rows.map((r,i)=>{
+    const a=tot(r),re=r.plan-a;
+    const chip=!r.plan&&!a?`<span class="chip na">–</span>`:re<0?`<span class="chip over">▲ ${money(re)}</span>`:`<span class="chip ok">▼ ${money(re)}</span>`;
+    const has=!!r.reason;
+    return `<tr class="main"><td><div class="dept"><span class="dot" style="--dc:${PAL[i%PAL.length]}"></span>${esc(r.dept)}</div></td>
+      <td>${r.plan?money(r.plan):"–"}</td>
+      ${r.days.map(v=>v?`<td class="day has" style="--a:${(.08+v/dmx*.5).toFixed(2)}">${money(v)}</td>`:`<td class="day">–</td>`).join("")}
+      <td class="tot">${a?money(a):"–"}</td><td>${chip}</td>
+      <td style="text-align:center"><button class="rowbtn" data-i="${i}" aria-expanded="false" aria-haspopup="true" ${has?"":"disabled"} aria-label="Reasons for ${esc(r.dept)}">${has?"Reasons":"None"} <span class="ch">▾</span></button></td></tr>`}).join("");
+  const dt=DAYS.map((_,i)=>sum(rows.map(r=>r.days[i])));
+  $("tf").innerHTML=`<tr><td>Total</td><td>${money(plan)}</td>${dt.map(v=>`<td>${v?money(v):"–"}</td>`).join("")}<td>${money(act)}</td>
+    <td><span class="chip ${rem<0?"over":"ok"}">${rem<0?"▲":"▼"} ${money(rem)}</span></td><td></td></tr>`;
+  hidePop();
+}
+function fmtReason(t){
+  if(!t)return "";t=t.replace(/^["\s]+|["\s,]+$/g,"");
+  // split sentences ("A. B") but keep text inside brackets together
+  const parts=[];let depth=0,buf="";
+  for(let i=0;i<t.length;i++){const c=t[i];if(c==="(")depth++;if(c===")")depth=Math.max(0,depth-1);
+    buf+=c;if((c==="."||c==="\n")&&!depth&&/\s/.test(t[i+1]||" ")){parts.push(buf);buf="";}}
+  if(buf.trim())parts.push(buf);
+  const items=parts.map(s=>s.trim().replace(/\.$/,"")).filter(Boolean);
+  return items.length>1?"<ul>"+items.map(s=>`<li>${esc(s)}</li>`).join("")+"</ul>":esc(items[0]||t);
+}
+
+const pop=$("pop");let popBtn=null;
+function hidePop(){pop.hidden=true;if(popBtn)popBtn.setAttribute("aria-expanded","false");popBtn=null;}
+$("tb").addEventListener("click",e=>{
+  const b=e.target.closest(".rowbtn");if(!b||b.disabled)return;e.stopPropagation();
+  if(popBtn===b){hidePop();return;}
+  hidePop();popBtn=b;b.setAttribute("aria-expanded","true");
+  const r=DATA[cur][+b.dataset.i];
+  pop.innerHTML=`<b>Reason for OT – ${esc(r.dept)}</b>${fmtReason(r.reason)}`;pop.hidden=false;
+  const q=b.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;
+  let x=Math.max(8,Math.min(q.right-pw,innerWidth-pw-8)),y=q.bottom+6;
+  if(y+ph>innerHeight-8)y=Math.max(8,q.top-ph-6);
+  pop.style.left=x+"px";pop.style.top=y+"px";
+});
+document.addEventListener("click",e=>{if(!pop.contains(e.target))hidePop()});
+addEventListener("keydown",e=>{if(e.key==="Escape")hidePop()});
+addEventListener("resize",hidePop);
+document.querySelector(".tablewrap").addEventListener("scroll",hidePop);
+$("week").onchange=e=>render(+e.target.value);
+
+/* ---- Excel loading (same logic as the build script) ---- */
+const num=v=>{if(v==null||v==="")return 0;if(typeof v==="number")return v;const n=parseFloat(String(v).replace(/[$,\s]/g,""));return isNaN(n)?0:n;};
+function parseWorkbook(wb){
+  const out={};
+  wb.SheetNames.forEach(n=>{
+    const m=n.match(/^\s*W(\d+)\b.*Plan vs Actual/i);if(!m)return;
+    const ws=wb.Sheets[n],rows=[];
+    for(let r=3;r<40;r++){
+      const a=ws["A"+r];if(!a||a.v==null||String(a.v).trim()==="")continue;
+      const name=String(a.v).trim();if(name.toLowerCase()==="total")break;
+      const g=c=>{const x=ws[c+r];return x?x.v:null};
+      const reason=g("M");
+      rows.push({dept:name,plan:num(g("B")),days:["D","E","F","G","H","I"].map(c=>num(g(c))),reason:reason?String(reason).trim().replace(/^"|"$/g,""):""});
+    }
+    out[+m[1]]=rows;
+  });
+  return out;
+}
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",3500);}
+/* Built-in .xlsx reader (no internet / library needed) */
+async function inflate(u8){
+  const ds=new DecompressionStream("deflate-raw"),w=ds.writable.getWriter();w.write(u8);w.close();
+  return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+}
+async function unzip(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);let e=u8.length-22;
+  while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error("not a valid .xlsx file");
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const files={},dec=new TextDecoder();
+  for(let i=0;i<n;i++){
+    const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=dec.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+    if(!/^xl\/(workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|worksheets\/[^/]+\.xml)$/.test(name))continue;
+    const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=u8.subarray(ds,ds+cs);
+    files[name]=dec.decode(m===0?raw:await inflate(raw));
+  }
+  return files;
+}
+async function readXlsx(buf){
+  const z=await unzip(buf),dp=new DOMParser(),X=s=>dp.parseFromString(s,"application/xml");
+  const rels={};[...X(z["xl/_rels/workbook.xml.rels"]).getElementsByTagName("Relationship")].forEach(r=>{
+    let t=r.getAttribute("Target");t=t.startsWith("/")?t.slice(1):"xl/"+t;rels[r.getAttribute("Id")]=t;});
+  const ss=z["xl/sharedStrings.xml"]?[...X(z["xl/sharedStrings.xml"]).getElementsByTagName("si")].map(si=>[...si.getElementsByTagName("t")].map(x=>x.textContent).join("")):[];
+  const wb={SheetNames:[],Sheets:{}};
+  [...X(z["xl/workbook.xml"]).getElementsByTagName("sheet")].forEach(s=>{
+    const name=s.getAttribute("name"),rid=s.getAttribute("r:id")||s.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships","id");
+    const xml=z[rels[rid]];if(!xml)return;
+    const cells={};
+    [...X(xml).getElementsByTagName("c")].forEach(c=>{
+      const ty=c.getAttribute("t"),v=c.getElementsByTagName("v")[0],is=c.getElementsByTagName("is")[0];
+      let val=null;
+      if(ty==="s"&&v)val=ss[+v.textContent];
+      else if(ty==="inlineStr"&&is)val=[...is.getElementsByTagName("t")].map(x=>x.textContent).join("");
+      else if(v){val=ty==="str"||ty==="e"?v.textContent:(isNaN(+v.textContent)?v.textContent:+v.textContent);}
+      if(val!==null)cells[c.getAttribute("r")]={v:val};
+    });
+    wb.SheetNames.push(name);wb.Sheets[name]=cells;
+  });
+  return wb;
+}
+let lastObj=null;
+$("savebtn").onclick=()=>{if(lastObj)saveDataFile(lastObj)};
+$("saveclose").onclick=()=>{$("savebar").hidden=true};
+function saveDataFile(obj){
+  const blob=new Blob(["window.OT_DATA="+JSON.stringify(obj)+";\n"],{type:"text/javascript"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ot_data.js";document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+}
+async function loadFile(f){
+  if(!/\.xls[xm]$/i.test(f.name)){toast("Please choose an .xlsx file (Save As Excel Workbook).");return;}
+  try{
+    const wb=await readXlsx(await f.arrayBuffer());const d=parseWorkbook(wb);
+    if(!Object.keys(d).length){toast("No 'W## - Plan vs Actual' sheets found.");return;}
+    const ts=new Date().toISOString();DATA=d;TS=ts;SRC=srcText(f.name,ts);
+    buildSelect(cur&&d[cur]?cur:null);
+    try{saveDataFile({data:d,name:f.name,ts});}catch(e){}
+    lastObj={data:d,name:f.name,ts};$("savebar").hidden=false;
+  }catch(err){toast("Could not read file: "+err.message)}
+}
+/* Password gate for uploads (client-side convenience lock) */
+const PWH="1pekp8kgg2q";
+function hh(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}
+  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
+  return (4294967296*(2097151&b)+(a>>>0)).toString(36);}
+let pending=null;
+function askPassword(f){pending=f||null;$("pw").value="";$("pwerr").textContent="";$("lock").classList.add("on");setTimeout(()=>$("pw").focus(),30);}
+function closeLock(){$("lock").classList.remove("on");pending=null;}
+$("lockf").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(hh($("pw").value)!==PWH){$("pwerr").textContent="Wrong password. Try again.";$("pw").select();return;}
+  const f=pending;$("lock").classList.remove("on");pending=null;
+  if(f)loadFile(f);
+});
+$("pwcancel").onclick=closeLock;
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("lock").classList.contains("on"))closeLock()});
+$("load").onclick=()=>$("file").click();   // open the file picker straight from the click
+$("file").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)askPassword(f);};   // then ask for the password
+["dragenter","dragover"].forEach(t=>addEventListener(t,e=>{e.preventDefault();$("drop").classList.add("on")}));
+["dragleave","drop"].forEach(t=>addEventListener(t,e=>{e.preventDefault();if(t==="drop"||e.target===document.documentElement)$("drop").classList.remove("on")}));
+addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)askPassword(f)});
+buildSelect();
+/* Everyone with the page open picks up a replaced ot_data.js within 5 minutes */
+function refreshFromFile(){
+  const s=document.createElement("script");s.src="ot_data.js?t="+Date.now();
+  s.onload=()=>{if(applyFile())buildSelect(cur&&DATA[cur]?cur:null);s.remove()};s.onerror=()=>s.remove();document.head.appendChild(s);
+}
+setInterval(refreshFromFile,300000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshFromFile()});
+</script>
+</body>
+</html>
